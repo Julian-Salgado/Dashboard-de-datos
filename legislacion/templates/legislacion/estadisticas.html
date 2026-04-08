@@ -1,0 +1,111 @@
+{% extends "legislacion/base.html" %}
+
+{% block title %}
+Estadísticas - Dashboard Legislación MX
+{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Estadísticas</h1>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h4>Documentos por Jurisdicción</h4>
+            <canvas id="chartJurisdiccion"></canvas>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h4>Documentos por Status</h4>
+            <canvas id="chartStatus"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card p-4">
+            <h4>Top 10 Materias</h4>
+            <canvas id="chartMaterias"></canvas>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const colores = [
+        '#1a472a', '#2e7d32', '#43a047', '#66bb6a', '#81c784',
+        '#a5d6a7', '#c8e6c9', '#388e3c', '#4caf50', '#00695c'
+    ];
+
+    new Chart(document.getElementById('chartJurisdiccion'), {
+        type: 'pie',
+        data: {
+            labels: [
+                {% for item in por_jurisdiccion %}
+                    '{{ item.jurisdiccion }}'{% if not forloop.last %}, {% endif %}
+                {% endfor %}
+            ],
+            datasets: [{
+                data: [
+                    {% for item in por_jurisdiccion %}
+                        {{ item.total }}{% if not forloop.last %}, {% endif %}
+                    {% endfor %}
+                ],
+                backgroundColor: colores
+            }]
+        }
+    });
+
+    new Chart(document.getElementById('chartStatus'), {
+        type: 'doughnut',
+        data: {
+            labels: [
+                {% for item in por_status %}
+                    '{{ item.status|default:"Sin status" }}'{% if not forloop.last %}, {% endif %}
+                {% endfor %}
+            ],
+            datasets: [{
+                data: [
+                    {% for item in por_status %}
+                        {{ item.total }}{% if not forloop.last %}, {% endif %}
+                    {% endfor %}
+                ],
+                backgroundColor: colores
+            }]
+        }
+    });
+
+    new Chart(document.getElementById('chartMaterias'), {
+        type: 'bar',
+        data: {
+            labels: [
+                {% for item in por_materia %}
+                    '{{ item.nombre }}'{% if not forloop.last %}, {% endif %}
+                {% endfor %}
+            ],
+            datasets: [{
+                label: 'Documentos',
+                data: [
+                    {% for item in por_materia %}
+                        {{ item.total }}{% if not forloop.last %}, {% endif %}
+                    {% endfor %}
+                ],
+                backgroundColor: '#1a472a'
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

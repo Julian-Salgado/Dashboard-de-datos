@@ -1,0 +1,100 @@
+{% extends "legislacion/base.html" %}
+
+{% block title %}
+{{ documento.titulo }} - Dashboard Legislación MX
+{% endblock %}
+
+{% block content %}
+<a href="{% url 'legislacion:lista' %}" class="btn btn-outline-secondary mb-3">
+    Volver a la lista
+</a>
+
+<div class="card p-4 mb-4">
+    <h1 class="mb-3">{{ documento.titulo }}</h1>
+
+    <div class="row">
+        <div class="col-md-6">
+            <table class="table">
+                <tr>
+                    <th>Jurisdicción</th>
+                    <td>{{ documento.jurisdiccion }}</td>
+                </tr>
+                <tr>
+                    <th>Ordenamiento</th>
+                    <td>{{ documento.ordenamiento }}</td>
+                </tr>
+                <tr>
+                    <th>Status</th>
+                    <td>{{ documento.status|default:"-" }}</td>
+                </tr>
+                <tr>
+                    <th>Fuente oficial</th>
+                    <td>{{ documento.fuente_oficial }}</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="col-md-6">
+            <table class="table">
+                <tr>
+                    <th>Fecha de publicación</th>
+                    <td>{{ documento.fecha_publicacion|default:"-" }}</td>
+                </tr>
+                <tr>
+                    <th>Última reforma</th>
+                    <td>{{ documento.fecha_ultima_reforma|default:"-" }}</td>
+                </tr>
+                <tr>
+                    <th>Páginas</th>
+                    <td>{{ documento.numero_paginas }}</td>
+                </tr>
+                <tr>
+                    <th>Escaneado</th>
+                    <td>
+                        {% if documento.es_escaneado %}
+                            Sí
+                        {% else %}
+                            No
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <th>Tiene tablas</th>
+                    <td>
+                        {% if documento.tiene_tablas %}
+                            Sí
+                        {% else %}
+                            No
+                        {% endif %}
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <strong>Materias:</strong>
+
+        {% for m in documento.materias.all %}
+            <span class="badge bg-success">{{ m.nombre }}</span>
+        {% empty %}
+            <span class="text-muted">Sin materias</span>
+        {% endfor %}
+    </div>
+
+    {% if documento.url %}
+    <a href="{{ documento.url }}" target="_blank" class="btn btn-primary">
+        Ver documento original
+    </a>
+    {% endif %}
+</div>
+
+<div class="card p-4">
+    <h4>Contenido</h4>
+    <hr>
+
+    <div style="white-space: pre-wrap;">
+        {{ documento.contenido }}
+    </div>
+</div>
+{% endblock %}

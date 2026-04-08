@@ -1,0 +1,83 @@
+{% extends "legislacion/base.html" %}
+
+{% block title %}
+Inicio - Dashboard Legislación MX
+{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Dashboard de Legislación Mexicana</h1>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card text-center p-4">
+            <h2 class="display-4 text-success">{{ total_docs }}</h2>
+            <p class="text-muted">Documentos legislativos</p>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card text-center p-4">
+            <h2 class="display-4 text-primary">{{ total_materias }}</h2>
+            <p class="text-muted">Materias registradas</p>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h4>Por Jurisdicción</h4>
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Jurisdicción</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in por_jurisdiccion %}
+                    <tr>
+                        <td>{{ item.jurisdiccion }}</td>
+                        <td>
+                            <span class="badge bg-success">{{ item.total }}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h4>Por Status</h4>
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in por_status %}
+                    <tr>
+                        <td>{{ item.status|default:"Sin status" }}</td>
+                        <td>
+                            <span class="badge bg-primary">{{ item.total }}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="text-center mt-4">
+    <a href="{% url 'legislacion:lista' %}" class="btn btn-success btn-lg">
+        Ver todos los documentos
+    </a>
+</div>
+{% endblock %}

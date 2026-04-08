@@ -1,0 +1,126 @@
+{% extends "legislacion/base.html" %}
+
+{% block title %}
+Documentos - Dashboard Legislación MX
+{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Documentos Legislativos</h1>
+
+<div class="card p-4 mb-4">
+    <form method="get" class="row g-3">
+        <div class="col-md-4">
+            <input type="text" name="q" class="form-control" placeholder="Buscar..." value="{{ query }}">
+        </div>
+
+        <div class="col-md-2">
+            <select name="jurisdiccion" class="form-select">
+                <option value="">Jurisdicción</option>
+                {% for j in jurisdicciones %}
+                <option value="{{ j }}" {% if j == jurisdiccion %}selected{% endif %}>
+                    {{ j }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <select name="status" class="form-select">
+                <option value="">Status</option>
+                {% for s in statuses %}
+                <option value="{{ s }}" {% if s == status %}selected{% endif %}>
+                    {{ s|default:"Sin status" }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <select name="materia" class="form-select">
+                <option value="">Materia</option>
+                {% for m in materias %}
+                <option value="{{ m.nombre }}" {% if m.nombre == materia %}selected{% endif %}>
+                    {{ m.nombre }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-success w-100">
+                Filtrar
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <table class="table table-hover mb-0">
+        <thead class="table-dark">
+            <tr>
+                <th>Título</th>
+                <th>Jurisdicción</th>
+                <th>Status</th>
+                <th>Fecha Publicación</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for doc in documentos %}
+            <tr>
+                <td>
+                    <a href="{% url 'legislacion:detalle' doc.pk %}">
+                        {{ doc.titulo }}
+                    </a>
+                </td>
+                <td>{{ doc.jurisdiccion }}</td>
+                <td>{{ doc.status|default:"-" }}</td>
+                <td>{{ doc.fecha_publicacion|default:"-" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" class="text-center">
+                    No se encontraron documentos.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if documentos.has_other_pages %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+
+        {% if documentos.has_previous %}
+        <li class="page-item">
+            <a class="page-link"
+               href="?page={{ documentos.previous_page_number }}&q={{ query }}&jurisdiccion={{ jurisdiccion }}&status={{ status }}&materia={{ materia }}">
+                Anterior
+            </a>
+        </li>
+        {% endif %}
+
+        {% for num in documentos.paginator.page_range %}
+        <li class="page-item {% if documentos.number == num %}active{% endif %}">
+            <a class="page-link"
+               href="?page={{ num }}&q={{ query }}&jurisdiccion={{ jurisdiccion }}&status={{ status }}&materia={{ materia }}">
+                {{ num }}
+            </a>
+        </li>
+        {% endfor %}
+
+        {% if documentos.has_next %}
+        <li class="page-item">
+            <a class="page-link"
+               href="?page={{ documentos.next_page_number }}&q={{ query }}&jurisdiccion={{ jurisdiccion }}&status={{ status }}&materia={{ materia }}">
+                Siguiente
+            </a>
+        </li>
+        {% endif %}
+
+    </ul>
+</nav>
+{% endif %}
+
+{% endblock %}
